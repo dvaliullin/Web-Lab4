@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Проверка попадания точки</title>
+    <link rel="stylesheet" th:href="@{/styles/style.css}">
+</head>
+<body>
+<main class="container">
+    <header class="header">
+        <div>
+            <p class="eyebrow">Лабораторная работа №4</p>
+            <h1>Проверка попадания точки</h1>
+            <p class="student-info">Студент: <strong>Валиуллин Даниил</strong> · Группа: <strong>P3231</strong> · Вариант: <strong>27451088</strong></p>
+        </div>
+        <a class="btn btn-light" th:href="@{/}">Общая статистика</a>
+    </header>
+
+    <div class="main-grid">
+        <section class="card graph-card">
+            <h2>Область на координатной плоскости</h2>
+            <canvas id="areaCanvas" width="420" height="420" th:data-check-url="@{/check/point}"></canvas>
+            <p class="hint">Выберите R и нажмите на плоскость, чтобы проверить точку.</p>
+            <div class="error-box" id="graphMessage" role="status" hidden></div>
+        </section>
+
+        <section class="card form-card">
+            <h2>Параметры точки</h2>
+            <div class="error-box" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+            <form id="pointForm" th:action="@{/check}" method="post" novalidate>
+                <fieldset class="form-group">
+                    <legend>Координата X</legend>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label" th:each="value : ${xOptions}">
+                            <input type="checkbox" name="x" th:value="${value}"
+                                   th:checked="${selectedX != null and selectedX.contains(value)}">
+                            <span th:text="${value}">0</span>
+                        </label>
+                    </div>
+                </fieldset>
+                <div class="form-group">
+                    <label for="yInput">Координата Y (между -5 и 3, не включая границы)</label>
+                    <input id="yInput" name="y" type="text" inputmode="decimal" autocomplete="off"
+                           placeholder="(-5, 3)" th:value="${yValue}" aria-describedby="formMessage">
+                </div>
+                <div class="form-group">
+                    <label for="rInput">Радиус R (между 2 и 5, не включая границы)</label>
+                    <input id="rInput" name="r" type="text" inputmode="decimal" autocomplete="off"
+                           placeholder="(2, 5)" th:value="${rValue}" aria-describedby="formMessage">
+                </div>
+                <div class="error-box" id="formMessage" role="alert" hidden></div>
+                <button class="btn" type="submit">Проверить выбранные точки</button>
+            </form>
+        </section>
+    </div>
+
+    <section class="card table-card">
+        <h2>Результаты предыдущих проверок</h2>
+        <p class="empty-state" th:if="${#lists.isEmpty(results)}">Проверок пока нет.</p>
+        <div class="table-scroll" th:unless="${#lists.isEmpty(results)}">
+            <table class="results-table">
+                <thead>
+                <tr>
+                    <th>X</th><th>Y</th><th>R</th><th>Результат</th><th>Дата проверки</th><th>Время (нс)</th>
+                </tr>
+                </thead>
+                <tbody id="resultsBody">
+                <tr class="point-row" th:each="result : ${results}"
+                    th:data-x="${result.x}" th:data-y="${result.y}" th:data-r="${result.r}">
+                    <td th:text="${result.x}">0</td>
+                    <td th:text="${result.y}">0</td>
+                    <td th:text="${result.r}">2</td>
+                    <td th:class="${result.statusCssClass}" th:text="${result.statusText}">Промах</td>
+                    <td th:text="${result.timestamp}">—</td>
+                    <td th:text="${result.executionTimeNanos}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination" id="pagination" aria-label="Страницы результатов"
+             th:if="${not #lists.isEmpty(results)}"></div>
+    </section>
+</main>
+<script th:src="@{/scripts/app.js}"></script>
+</body>
+</html>

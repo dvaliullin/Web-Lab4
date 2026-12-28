@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Статистика — проверка точек</title>
+    <link rel="stylesheet" th:href="@{/styles/style.css}">
+</head>
+<body>
+<main class="container">
+    <header class="header">
+        <div>
+            <p class="eyebrow">Лабораторная работа №4</p>
+            <h1>Статистика проверок</h1>
+        </div>
+        <a class="btn btn-light" th:href="@{/app}">К проверке точек</a>
+    </header>
+
+    <section class="stats-grid" aria-label="Общая статистика">
+        <article class="card stat-card">
+            <span class="stat-label">Точек всего</span>
+            <strong class="stat-value" th:text="${statistics.total}">0</strong>
+        </article>
+        <article class="card stat-card">
+            <span class="stat-label">Попаданий</span>
+            <strong class="stat-value hit" th:text="${statistics.hits}">0</strong>
+        </article>
+        <article class="card stat-card">
+            <span class="stat-label">Промахов</span>
+            <strong class="stat-value miss" th:text="${statistics.misses}">0</strong>
+        </article>
+    </section>
+
+    <section class="card clear-card">
+        <div>
+            <h2>Состояние системы</h2>
+            <p>Последняя очистка: <strong th:text="${lastClearedAt}">Ещё не очищалось</strong></p>
+        </div>
+        <button class="btn btn-danger" id="openClearDialog" type="button">Очистить состояние</button>
+    </section>
+
+    <div class="modal-backdrop" id="clearDialog" hidden>
+        <section class="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+            <h2 id="dialogTitle">Очистить все результаты?</h2>
+            <p>Все точки и статистика будут удалены. Это действие нельзя отменить.</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancelClear" type="button">Отмена</button>
+                <form th:action="@{/clear}" method="post">
+                    <button class="btn btn-danger" type="submit">Очистить</button>
+                </form>
+            </div>
+        </section>
+    </div>
+</main>
+<script th:src="@{/scripts/statistics.js}"></script>
+</body>
+</html>
